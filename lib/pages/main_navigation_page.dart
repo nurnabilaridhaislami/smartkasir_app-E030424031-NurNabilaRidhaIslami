@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 
 // Mengimpor layar Tab 0: Beranda & Katalog Produk (Modul M11)
 import 'dashboard_page.dart';
+// Mengimpor layar Tab 1: Transaksi Kasir POS & Keranjang Belanja (Modul M14)
+import 'transaksi_pos_page.dart';
+// Mengimpor layar Tab 2: Riwayat Penjualan & Laporan Omzet (Modul M14)
+import 'riwayat_transaksi_page.dart';
 // Mengimpor layar Tab 3: Profil Toko & Kelola Staf Karyawan (Modul M12)
 import 'profil_toko_page.dart';
 
@@ -18,25 +22,15 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   // Variabel penyimpan indeks tab menu yang sedang aktif dipilih pengguna (default: 0 = Beranda)
   int _currentIndex = 0;
 
-  // Daftar 4 layar menu utama aplikasi SmartKasir yang terhubung ke bilah navigasi
+  // Daftar 4 layar menu utama aplikasi SmartKasir yang terhubung ke bilah navigasi (100% Aktif)
   final List<Widget> _pages = [
     // Indeks 0: Tab Beranda (Katalog Produk & Operasi CRUD SQLite)
     const DashboardPage(),
-    // Indeks 1: Tab Kasir POS (Placeholder antarmuka transaksi penjualan Modul M14)
-    const Center(
-      child: Text(
-        'Menu 2: Transaksi Kasir POS (Modul M14)',
-        style: TextStyle(fontSize: 16),
-      ),
-    ),
-    // Indeks 2: Tab Riwayat (Placeholder laporan penjualan & rekap omzet Modul M14)
-    const Center(
-      child: Text(
-        'Menu 3: Riwayat Penjualan & Laporan (Modul M14)',
-        style: TextStyle(fontSize: 16),
-      ),
-    ),
-    // Indeks 3: Tab Toko (Layar Profil Toko SharedPreferences & Kelola Staf Karyawan M12)
+    // Indeks 1: Tab Kasir POS (Transaksi Penjualan, Keranjang, & Checkout M14)
+    const TransaksiPosPage(),
+    // Indeks 2: Tab Riwayat (Laporan Penjualan, Rekap Omzet, & Rincian Faktur M14)
+    const RiwayatTransaksiPage(),
+    // Indeks 3: Tab Toko (Layar Profil Toko SharedPreferences, Staf Karyawan & CRM)
     const ProfilTokoPage(),
   ];
 
@@ -90,7 +84,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
               activeIcon: Icon(Icons.storefront),
               label: 'Beranda',
             ),
-            // Item Tab 1: Menu Kasir
+            // Item Tab 1: Menu Kasir POS
             BottomNavigationBarItem(
               icon: Icon(Icons.shopping_cart_outlined),
               activeIcon: Icon(Icons.shopping_cart),
@@ -102,7 +96,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
               activeIcon: Icon(Icons.receipt_long),
               label: 'Riwayat',
             ),
-            // Item Tab 3: Menu Toko & Staf Karyawan
+            // Item Tab 3: Menu Toko & Pengaturan
             BottomNavigationBarItem(
               icon: Icon(Icons.store_outlined),
               activeIcon: Icon(Icons.store),
