@@ -42,9 +42,13 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
   // State Keranjang Belanja Dinamis (In-Memory Cart State)
   final Map<int, CartItem> _cart = {};
 
-  // Perhitungan Akumulasi Keranjang
+  // Perhitungan Akumulasi Keranjang & Diskon Member CRM 5% (Live Tweak 1)
   int get _totalItemCart => _cart.values.fold(0, (sum, item) => sum + item.kuantiti);
-  double get _totalBelanjaCart => _cart.values.fold(0.0, (sum, item) => sum + item.subtotal);
+  double get _subtotalBelanjaCart =>
+      _cart.values.fold(0.0, (sum, item) => sum + item.subtotal);
+  double get _diskonMemberCart =>
+      _pelangganTerpilih != null ? (_subtotalBelanjaCart * 0.05) : 0.0;
+  double get _totalBelanjaCart => _subtotalBelanjaCart - _diskonMemberCart;
 
   @override
   void initState() {
@@ -285,6 +289,30 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
               ],
             ),
           ),
+
+          // BADGE PROMO DISKON MEMBER CRM 5% (JIKA PELANGGAN MEMBER DIPILIH)
+          if (_pelangganTerpilih != null)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              color: Colors.green.shade50,
+              child: Row(
+                children: [
+                  Icon(Icons.local_offer, size: 14, color: Colors.green.shade700),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Member CRM Aktif (${_pelangganTerpilih!.namaPelanggan}): Diskon Otomatis 5%',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green.shade800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
           // 2. KOTAK PENCARIAN PRODUK
           Padding(
@@ -545,8 +573,18 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '$_totalItemCart item dipilih',
-                          style: const TextStyle(fontSize: 11, color: Colors.grey),
+                          _diskonMemberCart > 0
+                              ? '$_totalItemCart item • Diskon Member 5% (-${_currency.format(_diskonMemberCart)})'
+                              : '$_totalItemCart item dipilih',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: _diskonMemberCart > 0
+                                ? Colors.green.shade700
+                                : Colors.grey,
+                            fontWeight: _diskonMemberCart > 0
+                                ? FontWeight.w600
+                                : FontWeight.normal,
+                          ),
                         ),
                         Text(
                           _currency.format(_totalBelanjaCart),
@@ -738,7 +776,45 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                     ),
                     const Divider(),
 
-                    // Ringkasan Total Belanja
+                    // Ringkasan Total Belanja & Diskon Member CRM 5%
+                    if (_diskonMemberCart > 0) ...[
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Subtotal:',
+                            style: TextStyle(fontSize: 13, color: Colors.grey),
+                          ),
+                          Text(
+                            _currency.format(_subtotalBelanjaCart),
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Diskon Member CRM (5%):',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.green.shade700,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '-${_currency.format(_diskonMemberCart)}',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.green.shade700,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                    ],
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -852,6 +928,17 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                             'Pelanggan: ${_pelangganTerpilih?.namaPelanggan ?? "Pelanggan Umum"}',
                             style: const TextStyle(fontSize: 11),
                           ),
+                          if (_diskonMemberCart > 0) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              'Diskon Member CRM (5%): -${_currency.format(_diskonMemberCart)} (Subtotal ${_currency.format(_subtotalBelanjaCart)})',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.green.shade700,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -1076,6 +1163,31 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                   'Pelanggan: ${_pelangganTerpilih?.namaPelanggan ?? "Pelanggan Umum"}',
                 ),
                 const Divider(),
+                if (_diskonMemberCart > 0) ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Subtotal:'),
+                      Text(_currency.format(_subtotalBelanjaCart)),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Diskon Member (5%):',
+                        style: TextStyle(color: Colors.green.shade700),
+                      ),
+                      Text(
+                        '-${_currency.format(_diskonMemberCart)}',
+                        style: TextStyle(
+                          color: Colors.green.shade700,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
