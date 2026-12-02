@@ -428,6 +428,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                     final p = produkList[index];
                     final inCartQty = _cart[p.id]?.kuantiti ?? 0;
                     final isOutOfStock = p.stok <= 0;
+                    final isLowStock = !isOutOfStock && p.stok < 5;
 
                     return Card(
                       elevation: 1,
@@ -509,31 +510,61 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              // Indikator Stok
+                              // Indikator Stok & Peringatan Stok Menipis (< 5)
                               Row(
                                 children: [
                                   Icon(
                                     isOutOfStock
                                         ? Icons.cancel_outlined
-                                        : Icons.inventory_2_outlined,
-                                    size: 12,
+                                        : (isLowStock
+                                            ? Icons.warning_amber_rounded
+                                            : Icons.inventory_2_outlined),
+                                    size: 13,
                                     color: isOutOfStock
                                         ? Colors.red
-                                        : (p.stok <= 5 ? Colors.orange : Colors.green),
+                                        : (isLowStock
+                                            ? Colors.orange.shade800
+                                            : Colors.green),
                                   ),
                                   const SizedBox(width: 4),
-                                  Text(
-                                    isOutOfStock ? 'Stok Habis' : 'Stok: ${p.stok}',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: isOutOfStock
-                                          ? Colors.red
-                                          : Colors.grey.shade700,
-                                      fontWeight: isOutOfStock
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
+                                  if (isLowStock)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 5,
+                                        vertical: 1,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.amber.shade100,
+                                        borderRadius: BorderRadius.circular(4),
+                                        border: Border.all(
+                                          color: Colors.orange.shade400,
+                                          width: 0.7,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        'Stok Menipis: ${p.stok}',
+                                        style: TextStyle(
+                                          fontSize: 9,
+                                          color: Colors.orange.shade900,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    )
+                                  else
+                                    Text(
+                                      isOutOfStock
+                                          ? 'Stok Habis'
+                                          : 'Stok: ${p.stok}',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: isOutOfStock
+                                            ? Colors.red
+                                            : Colors.grey.shade700,
+                                        fontWeight: isOutOfStock
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                      ),
                                     ),
-                                  ),
                                 ],
                               ),
                             ],
@@ -686,6 +717,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                         separatorBuilder: (context, index) => const Divider(height: 1),
                         itemBuilder: (context, index) {
                           final item = _cart.values.elementAt(index);
+                          final isMaxStock = item.kuantiti >= item.produk.stok;
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             child: Row(
@@ -742,15 +774,22 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                       ),
                                     ),
                                     IconButton(
-                                      icon: const Icon(
+                                      icon: Icon(
                                         Icons.add_circle_outline,
-                                        color: Color(0xFF1E3A8A),
+                                        color: isMaxStock
+                                            ? Colors.grey.shade400
+                                            : const Color(0xFF1E3A8A),
                                       ),
-                                      onPressed: () {
-                                        _tambahKeCart(item.produk);
-                                        setModalState(() {});
-                                        setState(() {});
-                                      },
+                                      tooltip: isMaxStock
+                                          ? 'Batas stok maksimal (${item.produk.stok})'
+                                          : 'Tambah Kuantiti',
+                                      onPressed: isMaxStock
+                                          ? null
+                                          : () {
+                                              _tambahKeCart(item.produk);
+                                              setModalState(() {});
+                                              setState(() {});
+                                            },
                                     ),
                                     IconButton(
                                       icon: const Icon(

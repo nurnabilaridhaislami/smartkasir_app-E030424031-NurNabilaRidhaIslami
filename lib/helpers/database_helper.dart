@@ -1,4 +1,4 @@
-// Mengimpor pustaka dasar Flutter, SQLite, dan path
+ // Mengimpor pustaka dasar Flutter, SQLite, dan path
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
@@ -346,6 +346,22 @@ class DatabaseHelper {
 
       // 2. Simpan setiap baris detail dan potong kuantiti stok fisik produk
       for (final item in details) {
+        // Proteksi batas stok fisik sebelum memotong stok (ACID Check)
+        final stokRows = await txn.query(
+          'produk',
+          columns: ['stok'],
+          where: 'id = ?',
+          whereArgs: [item.idProduk],
+        );
+        if (stokRows.isNotEmpty) {
+          final currentStok = stokRows.first['stok'] as int;
+          if (currentStok < item.jumlahQty) {
+            throw Exception(
+              'Stok produk ${item.namaProduk} tidak mencukupi (tersisa $currentStok)',
+            );
+          }
+        }
+
         final detailWithId = DetailTransaksi(
           idTransaksi: idTransaksi,
           idProduk: item.idProduk,
