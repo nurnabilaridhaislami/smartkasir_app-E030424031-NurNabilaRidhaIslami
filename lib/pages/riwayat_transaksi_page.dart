@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../helpers/database_helper.dart';
+import '../helpers/pdf_receipt_helper.dart';
 import '../models/transaksi.dart';
 
 class RiwayatTransaksiPage extends StatefulWidget {
@@ -186,9 +187,33 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Tutup'),
             ),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1E3A8A),
+                foregroundColor: Colors.white,
+              ),
+              icon: const Icon(Icons.print, size: 16),
+              label: const Text('Cetak / PDF Struk'),
+              onPressed: () async {
+                await PdfReceiptHelper.cetakAtauSimpanStruk(
+                  transaksi: trx,
+                  details: details,
+                );
+              },
+            ),
           ],
         );
       },
+    );
+  }
+
+  // Mengekspor ringkasan omzet & daftar faktur transaksi ke dokumen PDF
+  Future<void> _eksporLaporanOmzetPdf() async {
+    final ringkasan = await DatabaseHelper.instance.getRingkasanOmzetHariIni();
+    final daftar = await DatabaseHelper.instance.getAllTransaksi();
+    await PdfReceiptHelper.cetakAtauSimpanLaporanOmzet(
+      ringkasanOmzet: ringkasan,
+      daftarTransaksi: daftar,
     );
   }
 
@@ -210,6 +235,11 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
         title: const Text('Riwayat Penjualan & Laporan'),
         centerTitle: true,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.picture_as_pdf),
+            tooltip: 'Ekspor Laporan PDF',
+            onPressed: _eksporLaporanOmzetPdf,
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Segarkan Laporan',
@@ -329,6 +359,22 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
                                     ),
                                   ],
                                 ),
+                              ),
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  side: const BorderSide(color: Colors.white54),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                ),
+                                icon: const Icon(Icons.picture_as_pdf, size: 15),
+                                label: const Text(
+                                  'Ekspor PDF',
+                                  style: TextStyle(fontSize: 11),
+                                ),
+                                onPressed: _eksporLaporanOmzetPdf,
                               ),
                             ],
                           ),

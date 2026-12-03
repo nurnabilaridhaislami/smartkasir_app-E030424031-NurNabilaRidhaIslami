@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/database_helper.dart';
+import '../helpers/pdf_receipt_helper.dart';
 import '../models/produk.dart';
 import '../models/pelanggan.dart';
 import '../models/cart_item.dart';
@@ -1173,6 +1174,11 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
       // Eksekusi ACID Transaction
       await DatabaseHelper.instance.simpanTransaksi(trx, details);
 
+      final subtotalStruk = _subtotalBelanjaCart;
+      final diskonStruk = _diskonMemberCart;
+      final kasirStruk = _activeCashierName;
+      final pelangganStruk = _pelangganTerpilih?.namaPelanggan;
+
       // Tampilkan Dialog Sukses & Cetak Nota
       if (mounted) {
         showDialog(
@@ -1260,6 +1266,20 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
               ],
             ),
             actions: [
+              OutlinedButton.icon(
+                icon: const Icon(Icons.print, size: 18),
+                label: const Text('Cetak / PDF Struk'),
+                onPressed: () async {
+                  await PdfReceiptHelper.cetakAtauSimpanStruk(
+                    transaksi: trx,
+                    details: details,
+                    kasirName: kasirStruk,
+                    pelangganName: pelangganStruk,
+                    subtotalSebelumDiskon: subtotalStruk,
+                    diskonMember: diskonStruk,
+                  );
+                },
+              ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1E3A8A),
