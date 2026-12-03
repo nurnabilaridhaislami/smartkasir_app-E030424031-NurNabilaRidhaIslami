@@ -254,7 +254,7 @@ class PdfReceiptHelper {
           ),
           pw.SizedBox(height: 4),
           pw.Text(
-            '${store['nama']} — ${store['alamat']}',
+            '${store['nama']} - ${store['alamat']}',
             style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
           ),
           pw.Text(
