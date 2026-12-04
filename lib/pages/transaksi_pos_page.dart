@@ -793,8 +793,9 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                         _kurangiDariCart(item.produk.id!);
                                         setModalState(() {});
                                         setState(() {});
-                                        if (_cart.isEmpty)
+                                        if (_cart.isEmpty) {
                                           Navigator.pop(context);
+                                        }
                                       },
                                     ),
                                     Text(
@@ -833,8 +834,9 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                         _hapusItemCart(item.produk.id!);
                                         setModalState(() {});
                                         setState(() {});
-                                        if (_cart.isEmpty)
+                                        if (_cart.isEmpty) {
                                           Navigator.pop(context);
+                                        }
                                       },
                                     ),
                                   ],

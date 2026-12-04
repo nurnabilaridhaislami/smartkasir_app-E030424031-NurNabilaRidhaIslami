@@ -26,6 +26,7 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
   late Future<List<Transaksi>> _transaksiFuture;
   late Future<Map<String, dynamic>> _omzetFuture;
   late Future<List<Map<String, dynamic>>> _topProdukFuture;
+  bool _filterTopHariIni = true;
 
   @override
   void initState() {
@@ -38,7 +39,10 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
     setState(() {
       _transaksiFuture = DatabaseHelper.instance.getAllTransaksi();
       _omzetFuture = DatabaseHelper.instance.getRingkasanOmzetHariIni();
-      _topProdukFuture = DatabaseHelper.instance.getTopProdukTerlaris(limit: 5);
+      _topProdukFuture = DatabaseHelper.instance.getTopProdukTerlaris(
+        limit: 5,
+        hariIniSaja: _filterTopHariIni,
+      );
     });
   }
 
@@ -420,17 +424,48 @@ class _RiwayatTransaksiPageState extends State<RiwayatTransaksiPage> {
               const SizedBox(height: 20),
 
               // 2. [BARU MINGGU 15]: ANALITIK TOP PRODUK TERLARIS (GROUP BY SQLITE)
-              const Row(
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Icon(Icons.trending_up, color: Color(0xFF1E3A8A), size: 20),
-                  SizedBox(width: 6),
-                  Text(
-                    'Analitik Top Produk Terlaris',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1E3A8A),
+                  const Row(
+                    children: [
+                      Icon(Icons.trending_up, color: Color(0xFF1E3A8A), size: 20),
+                      SizedBox(width: 6),
+                      Text(
+                        'Analitik Top Produk Terlaris',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E3A8A),
+                        ),
+                      ),
+                    ],
+                  ),
+                  ChoiceChip(
+                    label: Text(
+                      _filterTopHariIni ? 'Hari Ini' : 'Semua',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: _filterTopHariIni
+                            ? Colors.white
+                            : const Color(0xFF1E3A8A),
+                      ),
                     ),
+                    selected: _filterTopHariIni,
+                    selectedColor: const Color(0xFF1E3A8A),
+                    backgroundColor: Colors.white,
+                    visualDensity: VisualDensity.compact,
+                    onSelected: (val) {
+                      setState(() {
+                        _filterTopHariIni = val;
+                        _topProdukFuture = DatabaseHelper.instance
+                            .getTopProdukTerlaris(
+                              limit: 5,
+                              hariIniSaja: _filterTopHariIni,
+                            );
+                      });
+                    },
                   ),
                 ],
               ),

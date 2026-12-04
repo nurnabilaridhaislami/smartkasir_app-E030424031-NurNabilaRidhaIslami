@@ -461,8 +461,31 @@ class DatabaseHelper {
   }
 
   // [BARU MINGGU 15]: Kueri agregasi analitik Top Produk Terlaris dari tabel detail_transaksi
-  Future<List<Map<String, dynamic>>> getTopProdukTerlaris({int limit = 5}) async {
+  // Mendukung filter tanggal hari ini (Live Tweak 1 Modul 15)
+  Future<List<Map<String, dynamic>>> getTopProdukTerlaris({
+    int limit = 5,
+    bool hariIniSaja = false,
+  }) async {
     final db = await instance.database;
+    if (hariIniSaja) {
+      final now = DateTime.now();
+      final todayPrefix =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      return await db.rawQuery('''
+        SELECT 
+          dt.id_produk,
+          dt.nama_produk,
+          COALESCE(SUM(dt.jumlah_qty), 0) AS total_qty,
+          COALESCE(SUM(dt.subtotal), 0) AS total_omzet
+        FROM detail_transaksi dt
+        INNER JOIN transaksi t ON dt.id_transaksi = t.id
+        WHERE t.tanggal_transaksi LIKE ?
+        GROUP BY dt.id_produk, dt.nama_produk
+        ORDER BY total_qty DESC, total_omzet DESC
+        LIMIT ?
+      ''', ['$todayPrefix%', limit]);
+    }
+
     final result = await db.rawQuery('''
       SELECT 
         id_produk,
