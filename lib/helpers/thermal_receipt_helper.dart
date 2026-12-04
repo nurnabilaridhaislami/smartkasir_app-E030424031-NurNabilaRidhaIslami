@@ -110,6 +110,7 @@ class ThermalReceiptHelper {
     required Transaksi transaksi,
     required List<DetailTransaksi> details,
     required Map<String, String> profilToko,
+    String promoSlogan = 'PROMO MEMBER CRM DISKON 5%!',
   }) {
     final sb = StringBuffer();
     final namaToko = profilToko['nama_toko'] ?? 'SmartKasir Poliban';
@@ -127,6 +128,10 @@ class ThermalReceiptHelper {
     sb.writeln(_center32(namaToko.toUpperCase()));
     sb.writeln(_center32(alamatToko));
     sb.writeln(_center32('WA: $noWa'));
+    if (promoSlogan.trim().isNotEmpty) {
+      sb.writeln('--------------------------------');
+      sb.writeln(_center32(promoSlogan));
+    }
     sb.writeln('================================');
     sb.writeln(_leftRight32('No Faktur:', transaksi.nomorFaktur));
     sb.writeln(_leftRight32('Tanggal:', tglFormatted));
