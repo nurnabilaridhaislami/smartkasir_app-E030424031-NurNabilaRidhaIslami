@@ -2,6 +2,8 @@
     <!-- Izin Akses Lokasi GPS (Geolocator) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Izin Akses Kamera (Image Picker Modul 15) -->
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <application
         android:label="smartkasir_app"
